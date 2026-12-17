@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import Ph from '../components/Ph.astro';
+import { site } from '../data/site';
+import { routes, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const l = en
+  ? {
+      title: 'About NETIX', desc: 'NETIX is a network and security architecture firm from Portorož, Slovenia, led by a senior engineer.',
+      eyebrow: 'About', h: 'A senior engineer on every project.',
+      lead: 'NETIX is a small, independent consultancy for network and security architecture, based in Portorož and working across Slovenia and the EU.',
+      founderH: 'Founder', role: 'Founder and principal consultant',
+      bio: '[Bio, 3 to 5 sentences: background, years in network security, the vendors and kinds of networks worked on, and what clients can expect.]',
+      certsH: 'Certifications', partnersH: 'Vendor experience and partnerships',
+      partnersPh: '[Vendors NETIX works with, e.g. Check Point, and partner status if any]',
+      whyH: 'Why NETIX exists',
+      why: '[A short story: why NETIX was started, and what it does differently, e.g. vendor-neutral advice, designs your team can run without us, no handover to juniors.]',
+      valuesH: 'How we work',
+      values: [
+        ['Vendor neutral', 'We recommend what fits your network, not what pays the best margin.'],
+        ['Designs you can run', 'Every engagement ends with documentation and a handover, so you are not dependent on us.'],
+        ['Tested before rollout', 'We agree on success criteria up front and validate against real workflows.'],
+      ],
+      companyH: 'Company details', photo: '[Photo of Marko]',
+      reg: 'Registration number', vat: 'VAT ID', addr: 'Address',
+    }
+  : {
+      title: 'O podjetju NETIX', desc: 'NETIX je podjetje za omrežno in varnostno arhitekturo iz Portoroža, ki ga vodi izkušen inženir.',
+      eyebrow: 'O nas', h: 'Izkušen inženir na vsakem projektu.',
+      lead: 'NETIX je majhno, neodvisno svetovalno podjetje za omrežno in varnostno arhitekturo s sedežem v Portorožu, ki deluje po Sloveniji in EU.',
+      founderH: 'Ustanovitelj', role: 'Ustanovitelj in glavni svetovalec',
+      bio: '[Življenjepis, 3 do 5 stavkov: ozadje, leta izkušenj v omrežni varnosti, proizvajalci in vrste omrežij ter kaj lahko stranke pričakujejo.]',
+      certsH: 'Certifikati', partnersH: 'Izkušnje s proizvajalci in partnerstva',
+      partnersPh: '[Proizvajalci, s katerimi NETIX sodeluje, npr. Check Point, in morebitni partnerski status]',
+      whyH: 'Zakaj NETIX obstaja',
+      why: '[Kratka zgodba: zakaj je bil NETIX ustanovljen in kaj počne drugače, npr. neodvisni nasveti, zasnove, ki jih vaša ekipa upravlja brez nas, brez predaje začetnikom.]',
+      valuesH: 'Kako delamo',
+      values: [
+        ['Neodvisni od proizvajalcev', 'Priporočimo tisto, kar ustreza vašemu omrežju, ne tistega, kar prinaša največjo maržo.'],
+        ['Zasnove, ki jih lahko upravljate', 'Vsak projekt se konča z dokumentacijo in predajo, da niste odvisni od nas.'],
+        ['Preizkušeno pred uvedbo', 'O merilih uspeha se dogovorimo vnaprej in jih preverimo na dejanskih procesih.'],
+      ],
+      companyH: 'Podatki o podjetju', photo: '[Fotografija Marka]',
+      reg: 'Matična številka', vat: 'ID za DDV', addr: 'Naslov',
+    };
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'Person', name: site.founder.name.replace(/\s*\[.*?\]/g, ''),
+  jobTitle: l.role, worksFor: { '@id': 'https://www.netix.si/#org' },
+}];
+---
+<Base lang={lang} title={l.title} description={l.desc} alt={en ? routes.about.sl : routes.about.en} current="about" jsonLd={jsonLd}>
+  <PageHero eyebrow={l.eyebrow} title={l.h} lead={l.lead} />
+
+  <section class="section">
+    <div class="wrap founder">
+      {site.founder.photo
+        ? <img class="photo" src={site.founder.photo} alt={site.founder.name} width="360" height="450" />
+        : <div class="photo slot"><Ph text={l.photo} /></div>}
+      <div class="text">
+        <p class="eyebrow">{l.founderH}</p>
+        <h2 class="h">{<Ph text={site.founder.name} />}</h2>
+        <p class="role">{l.role}</p>
+        <p class="bio"><Ph text={l.bio} /></p>
+        <h3 class="h">{l.certsH}</h3>
+        <div class="certs">{site.founder.certifications.map((x) => <span class="mono cert"><Ph text={x} /></span>)}</div>
+        <h3 class="h">{l.partnersH}</h3>
+        <p><Ph text={l.partnersPh} /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft section">
+    <div class="wrap">
+      <p class="eyebrow">{l.whyH}</p>
+      <p class="why"><Ph text={l.why} /></p>
+      <h2 class="h vh">{l.valuesH}</h2>
+      <div class="grid-auto">
+        {l.values.map(([h, p]) => <div class="card val"><h3 class="h">{h}</h3><p>{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h vh top">{l.companyH}</h2>
+      <dl class="company">
+        <dt>{en ? 'Company' : 'Podjetje'}</dt><dd>{site.legalName}</dd>
+        <dt>{l.addr}</dt><dd><Ph text={site.street} />, {site.postalCode} {site.city}, {en ? site.country : site.countrySl}</dd>
+        <dt>{l.reg}</dt><dd class="mono"><Ph text={site.regNo} /></dd>
+        <dt>{l.vat}</dt><dd class="mono"><Ph text={site.vatId} /></dd>
+        <dt>E-mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </dl>
+    </div>
+  </section>
+
+  <ContactBlock lang={lang} />
+</Base>
+<style>
+  .founder { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .photo { flex: 0 1 360px; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; border-radius: 12px; object-fit: cover; }
+  .slot { background: #e6eaf0; display: grid; place-items: center; font-size: 14px; }
+  .text { flex: 1 1 440px; min-width: 0; }
+  .text h2 { margin: 12px 0 4px; font-size: 40px; line-height: 1.1; }
+  .role { margin: 0 0 20px; color: var(--text-3); }
+  .bio { font-size: 18px; color: var(--text-2); margin: 0 0 32px; }
+  .text h3 { font-size: 20px; margin: 24px 0 12px; }
+  .certs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cert { border: 1px solid var(--line-2); border-radius: 4px; padding: 6px 10px; font-size: 13px; }
+  .why { font-size: 20px; max-width: 760px; color: var(--text-2); margin: 12px 0 0; }
+  .vh { font-size: 32px; margin: 56px 0 24px; }
+  .vh.top { margin-top: 0; }
+  .val { padding: 28px; }
+  .val h3 { margin: 0 0 8px; font-size: 21px; }
+  .val p { margin: 0; color: var(--text-2); }
+  .company { display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; margin: 0; }
+  .company dt { color: var(--text-3); }
+  .company dd { margin: 0; }
+  @media (max-width: 520px) { .company { grid-template-columns: 1fr; gap: 2px; } .company dd { margin-bottom: 12px; } }
+</style>

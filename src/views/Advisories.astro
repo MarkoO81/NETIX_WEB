@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { advisoryPath, formatDate, routes, ui, type Lang } from '../i18n';
+import { advisorySlug, categories, getAdvisories } from '../lib/advisories';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const en = lang === 'en';
+const list = await getAdvisories(lang);
+const used = Object.entries(categories).filter(([k]) => list.some((a) => a.data.category === k));
+const l = en
+  ? { title: 'Vulnerability advisories', desc: 'Critical vulnerabilities with confirmed attacks, from the CISA KEV catalog and NVD, explained in plain language with the action to take.', eyebrow: 'Vulnerability advisories', h: 'What attackers are exploiting this week.', lead: 'Critical vulnerabilities with confirmed attacks, picked from the CISA KEV catalog and NVD, explained in plain language with the action to take. Reviewed by a NETIX engineer before publishing.', rss: 'RSS feed', filter: 'Filter advisories', all: 'All', empty: 'The first advisories are being reviewed and will be published here shortly. Subscribe to the RSS feed to get them as they appear.', count: (n: number) => `${n} advisories` }
+  : { title: 'Varnostna opozorila', desc: 'Kritične ranljivosti s potrjenimi napadi iz kataloga CISA KEV in baze NVD, razložene v preprostem jeziku, s priporočenimi ukrepi.', eyebrow: 'Varnostna opozorila', h: 'Kaj napadalci izkoriščajo ta teden.', lead: 'Kritične ranljivosti s potrjenimi napadi iz kataloga CISA KEV in baze NVD, razložene v preprostem jeziku, s priporočenimi ukrepi. Pred objavo jih pregleda inženir NETIX.', rss: 'Vir RSS', filter: 'Filtriraj opozorila', all: 'Vse', empty: 'Prva opozorila so v pregledu in bodo kmalu objavljena tukaj. Naročite se na vir RSS, da jih prejmete takoj ob objavi.', count: (n: number) => `Opozoril: ${n}` };
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: l.title, description: l.desc,
+  publisher: { '@id': 'https://www.netix.si/#org' },
+}];
+---
+<Base lang={lang} title={l.title} description={l.desc} alt={en ? routes.advisories.sl : routes.advisories.en} current="advisories" jsonLd={jsonLd}>
+  <PageHero eyebrow={l.eyebrow} title={l.h} lead={l.lead}>
+    <div class="hero-ctas"><a class="btn btn-ghost btn-sm" href={routes.rss[lang]}>{l.rss}</a></div>
+  </PageHero>
+
+  <section class="list-sec">
+    <div class="wrap">
+      {list.length === 0 ? <p class="empty">{l.empty}</p> : (
+        <>
+          <div class="bar">
+            {used.length > 1 && (
+              <div class="chips" role="group" aria-label={l.filter} data-filter hidden>
+                <button type="button" class="chip" aria-pressed="true" data-cat="all">{l.all}</button>
+                {used.map(([k, v]) => <button type="button" class="chip" aria-pressed="false" data-cat={k}>{v[lang]}</button>)}
+              </div>
+            )}
+            <span class="count" aria-live="polite" data-count>{l.count(list.length)}</span>
+          </div>
+          <ul class="rows">
+            {list.map((a) => (
+              <li data-cat={a.data.category}>
+                <a class="row" href={advisoryPath(lang, advisorySlug(a))}>
+                  <div class="c1">
+                    <p class="mono cve">{a.data.cve}</p>
+                    <p class="meta">{t.added} {formatDate(lang, a.data.published)}</p>
+                  </div>
+                  <div class="c2">
+                    <div class="badges">
+                      {a.data.exploited && <span class="badge badge-danger">{t.exploited}</span>}
+                      <span class="badge badge-cat">{categories[a.data.category][lang]}</span>
+                      {a.data.cvss !== undefined && <span class="badge badge-cat">CVSS {a.data.cvss.toFixed(1)}</span>}
+                    </div>
+                    <h2 class="h">{a.data.title}</h2>
+                    <p class="sum">{a.data.action}</p>
+                  </div>
+                  <div class="c3">
+                    {a.data.kevDueDate && <><p class="meta">{t.due}</p><p class="mono due">{formatDate(lang, a.data.kevDueDate)}</p></>}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+  <script is:inline src="/js/filter.js" defer data-template={l.count(0).replace('0', '{n}')}></script>
+</Base>
+<style>
+  .hero-ctas { margin-top: 28px; }
+  .list-sec { padding: 48px 0 104px; }
+  .empty { font-size: 18px; color: var(--text-2); max-width: 640px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .count { margin-left: auto; font-size: 14px; color: var(--text-3); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { border-bottom: 1px solid var(--line); }
+  .rows li[hidden] { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; text-decoration: none; color: var(--ink); }
+  .row:hover h2 { color: var(--accent-text); }
+  .c1 { flex: 0 0 170px; }
+  .c2 { flex: 1 1 480px; min-width: 0; }
+  .c3 { flex: 0 0 150px; }
+  .cve { margin: 0; font-size: 14px; color: var(--accent-text); }
+  .meta { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .row h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+  .sum { margin: 6px 0 0; color: var(--text-2); font-size: 15px; }
+  .due { margin: 2px 0 0; font-size: 14px; }
+</style>

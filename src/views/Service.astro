@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import { routes, servicePath, ui, type Lang } from '../i18n';
+import { services, type Service } from '../data/services';
+
+interface Props { lang: Lang; service: Service }
+const { lang, service: s } = Astro.props;
+const t = ui[lang];
+const en = lang === 'en';
+const other = en ? 'sl' : 'en';
+const l = en
+  ? { eyebrow: 'Service', who: 'Who it is for', problems: 'Typical problems we solve', deliver: 'What you get', how: 'How an engagement runs', related: 'Related case study', relatedText: 'A write-up of a real project for this service is coming soon.', see: 'See case studies', others: 'Other services', contactH: `Talk to us about ${s.title.en.toLowerCase()}.` }
+  : { eyebrow: 'Storitev', who: 'Za koga je', problems: 'Tipične težave, ki jih rešujemo', deliver: 'Kaj dobite', how: 'Kako poteka sodelovanje', related: 'Povezana referenca', relatedText: 'Opis resničnega projekta za to storitev bo kmalu objavljen.', see: 'Oglejte si reference', others: 'Druge storitve', contactH: 'Pogovorimo se o vašem projektu.' };
+
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title[lang],
+  description: s.short[lang],
+  serviceType: s.keyword[lang],
+  provider: { '@id': 'https://www.netix.si/#org' },
+  areaServed: ['SI', 'EU'],
+}];
+---
+<Base lang={lang} title={s.keyword[lang]} description={s.short[lang]} alt={servicePath(other, s.slug[other])} current="services" jsonLd={jsonLd}>
+  <PageHero eyebrow={l.eyebrow} title={s.title[lang]} lead={s.short[lang]}>
+    <div class="ctas"><a class="btn btn-primary" href="#contact">{t.bookCall}</a></div>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap body">
+      <div class="main">
+        <h2 class="h">{l.who}</h2>
+        <p class="big">{s.forWhom[lang]}</p>
+
+        <h2 class="h">{l.problems}</h2>
+        <ul class="problems">{s.problems[lang].map((p) => <li>{p}</li>)}</ul>
+
+        <h2 class="h">{l.deliver}</h2>
+        <ul class="checks">
+          {s.deliverables[lang].map((d) => (
+            <li><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>{d}</li>
+          ))}
+        </ul>
+
+        <h2 class="h">{l.how}</h2>
+        <ol class="steps">
+          {s.steps.map((st, i) => (
+            <li>
+              <span class="mono num">0{i + 1} · {st.duration[lang]}</span>
+              <h3 class="h">{st.title[lang]}</h3>
+              <p>{st.text[lang]}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <aside class="side">
+        <div class="card box">
+          <p class="eyebrow">{l.related}</p>
+          <p>{l.relatedText}</p>
+          <a href={routes.work[lang]}>{l.see} <span aria-hidden="true">→</span></a>
+        </div>
+        <nav class="card box" aria-label={l.others}>
+          <p class="eyebrow">{l.others}</p>
+          <ul>
+            {services.filter((x) => x.id !== s.id).map((x) => <li><a href={servicePath(lang, x.slug[lang])}>{x.title[lang]}</a></li>)}
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </section>
+
+  <ContactBlock lang={lang} heading={l.contactH} topic={s.id} />
+</Base>
+
+<style>
+  .ctas { margin-top: 32px; }
+  .body { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .main { flex: 1 1 600px; min-width: 0; max-width: 760px; }
+  .main h2 { font-size: 28px; line-height: 1.2; margin: 48px 0 16px; }
+  .main h2:first-child { margin-top: 0; }
+  .big { font-size: 19px; color: var(--text-2); margin: 0; }
+  .problems { margin: 0; padding-left: 20px; color: var(--text-2); display: grid; gap: 10px; font-size: 17px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; color: var(--text-2); font-size: 17px; }
+  .checks svg { flex: none; margin-top: 4px; color: var(--accent-text); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; }
+  .steps li { padding-top: 16px; border-top: 2px solid var(--ink); }
+  .num { font-size: 13px; color: var(--accent-text); }
+  .steps h3 { margin: 6px 0 6px; font-size: 20px; }
+  .steps p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .side { flex: 0 1 340px; display: grid; gap: 24px; width: 100%; }
+  .box { padding: 24px; }
+  .box p { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
+  .box .eyebrow { font-size: 13px; }
+  .box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .box ul a { display: inline-block; padding: 6px 0; }
+</style>

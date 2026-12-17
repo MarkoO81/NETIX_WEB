@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import Ph from '../components/Ph.astro';
+import { routes, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+// Placeholders until Marko supplies 2–3 real, anonymised projects.
+const cases = en
+  ? [
+      { client: '[A Slovenian logistics company with 12 sites]', service: 'Network security', problem: '[One flat network and a firewall rulebase nobody dared to touch.]', constraints: '[No downtime allowed during business hours; small in-house IT team.]', did: '[Segmented the network into zones, cleaned up the rulebase and migrated the firewalls site by site.]', result: '[–68% firewall rules, 0 h downtime, 6 weeks from audit to rollout.]' },
+      { client: '[A manufacturer preparing for NIS2]', service: 'ISO 27001 and NIS2', problem: '[Unclear whether NIS2 applied, and no risk register.]', constraints: '[Audit date already fixed.]', did: '[Applicability check, gap analysis and a 90-day remediation plan with named owners.]', result: '[Passed the audit with no major findings.]' },
+      { client: '[A financial services firm rolling out an AI assistant]', service: 'AI security', problem: '[An AI assistant connected to email and file shares with full access.]', constraints: '[Rollout already announced to staff.]', did: '[Access review, least-privilege design and an acceptable use policy.]', result: '[Access reduced to [N] scoped data sources before go-live.]' },
+    ]
+  : [
+      { client: '[Slovensko logistično podjetje z 12 lokacijami]', service: 'Omrežna varnost', problem: '[Eno ravno omrežje in pravila požarnega zidu, ki se jih nihče ni upal dotakniti.]', constraints: '[Med delovnim časom izpad ni bil dovoljen; majhna interna ekipa IT.]', did: '[Omrežje smo razdelili na cone, počistili pravila in zamenjali požarne zidove lokacijo za lokacijo.]', result: '[68 % manj pravil, 0 ur izpada, 6 tednov od pregleda do uvedbe.]' },
+      { client: '[Proizvodno podjetje, ki se pripravlja na NIS2]', service: 'ISO 27001 in NIS2', problem: '[Ni bilo jasno, ali NIS2 velja, registra tveganj ni bilo.]', constraints: '[Datum presoje je bil že določen.]', did: '[Preverjanje zavezanosti, analiza vrzeli in 90-dnevni načrt z imenovanimi lastniki.]', result: '[Presoja brez večjih neskladij.]' },
+      { client: '[Finančno podjetje, ki uvaja AI asistenta]', service: 'Varnost umetne inteligence', problem: '[AI asistent, povezan z e-pošto in deljenimi mapami s polnim dostopom.]', constraints: '[Uvedba je bila zaposlenim že napovedana.]', did: '[Pregled dostopov, zasnova najmanjših pravic in pravilnik o rabi.]', result: '[Dostop pred uvedbo omejen na [N] izbranih virov podatkov.]' },
+    ];
+const l = en
+  ? { title: 'Case studies', desc: 'Anonymised NETIX projects in network security, compliance and AI security: the problem, what we did, and the result.', eyebrow: 'Case studies', h: 'Real networks, real results.', lead: 'Client names stay confidential. The problems, the constraints and the numbers are real.', p: 'Problem', c: 'Constraints', d: 'What we did', r: 'Result' }
+  : { title: 'Reference', desc: 'Anonimizirani projekti NETIX na področju omrežne varnosti, skladnosti in varnosti umetne inteligence: težava, rešitev in rezultat.', eyebrow: 'Reference', h: 'Resnična omrežja, resnični rezultati.', lead: 'Imena strank ostanejo zaupna. Težave, omejitve in številke so resnične.', p: 'Težava', c: 'Omejitve', d: 'Kaj smo naredili', r: 'Rezultat' };
+---
+<Base lang={lang} title={l.title} description={l.desc} alt={en ? routes.work.sl : routes.work.en} current="work">
+  <PageHero eyebrow={l.eyebrow} title={l.h} lead={l.lead} />
+  <section class="section">
+    <div class="wrap list">
+      {cases.map((cs) => (
+        <article class="card case">
+          <p class="eyebrow">{cs.service}</p>
+          <h2 class="h"><Ph text={cs.client} /></h2>
+          <dl>
+            <div><dt>{l.p}</dt><dd><Ph text={cs.problem} /></dd></div>
+            <div><dt>{l.c}</dt><dd><Ph text={cs.constraints} /></dd></div>
+            <div><dt>{l.d}</dt><dd><Ph text={cs.did} /></dd></div>
+            <div class="res"><dt>{l.r}</dt><dd><Ph text={cs.result} /></dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </section>
+  <ContactBlock lang={lang} />
+</Base>
+<style>
+  .list { display: grid; gap: 24px; }
+  .case { padding: 36px; }
+  .case h2 { margin: 10px 0 24px; font-size: 28px; line-height: 1.2; }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+  dt { font-weight: 600; margin-bottom: 4px; }
+  dd { margin: 0; color: var(--text-2); }
+  .res dd { color: var(--ink); font-weight: 500; }
+  @media (max-width: 520px) { .case { padding: 24px; } }
+</style>

@@ -1,0 +1,19 @@
+---
+interface Props { lang: 'en' | 'sl' }
+const { lang } = Astro.props;
+const l = lang === 'en'
+  ? { aria: 'Diagram of a segmented network: internet, a next-generation firewall, and three protected zones', users: 'USERS', servers: 'SERVERS' }
+  : { aria: 'Shema segmentiranega omrežja: internet, požarni zid nove generacije in tri zaščitene cone', users: 'UPORABNIKI', servers: 'STREŽNIKI' };
+---
+<svg viewBox="0 0 480 360" width="100%" role="img" aria-label={l.aria}>
+  <rect x="1" y="1" width="478" height="358" rx="14" fill="#0F1B2D" stroke="#1C2738"></rect>
+  <g font-family="JetBrains Mono, monospace" font-size="12" fill="#C9D4E3">
+    <rect x="180" y="28" width="120" height="40" rx="8" fill="none" stroke="#3A4A63"></rect><text x="240" y="53" text-anchor="middle">INTERNET</text>
+    <path d="M240 68v40" stroke="#4C9AFF" stroke-width="2"></path>
+    <rect x="160" y="108" width="160" height="48" rx="8" fill="#1662D6"></rect><text x="240" y="137" text-anchor="middle" fill="#fff">NGFW · ZERO TRUST</text>
+    <path d="M200 156L90 220M240 156v64M280 156l110 64" stroke="#4C9AFF" stroke-width="2" fill="none"></path>
+    <rect x="24" y="220" width="132" height="96" rx="8" fill="none" stroke="#3A4A63" stroke-dasharray="4 4"></rect><text x="90" y="248" text-anchor="middle">{l.users}</text><text x="90" y="292" text-anchor="middle" fill="#7FB4FF">VLAN 10</text>
+    <rect x="174" y="220" width="132" height="96" rx="8" fill="none" stroke="#3A4A63" stroke-dasharray="4 4"></rect><text x="240" y="248" text-anchor="middle">{l.servers}</text><text x="240" y="292" text-anchor="middle" fill="#7FB4FF">VLAN 20</text>
+    <rect x="324" y="220" width="132" height="96" rx="8" fill="none" stroke="#3A4A63" stroke-dasharray="4 4"></rect><text x="390" y="248" text-anchor="middle">OT / IoT</text><text x="390" y="292" text-anchor="middle" fill="#7FB4FF">VLAN 30</text>
+  </g>
+</svg>

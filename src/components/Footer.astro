@@ -1,0 +1,63 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+import { routes, ui, servicePath, type Lang } from '../i18n';
+import { services } from '../data/services';
+import Ph from './Ph.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<footer class="dark site-footer">
+  <div class="wrap cols">
+    <div class="about">
+      <a href={routes.home[lang]} class="brand"><Logo size={28} /><span class="h">netix</span></a>
+      <p>{t.footer.tagline}</p>
+      <p class="legal">
+        {site.legalName} · <Ph text={site.street} />, {site.postalCode} {site.city}, {lang === 'en' ? site.country : site.countrySl}<br />
+        {lang === 'en' ? 'Reg. no.' : 'Matična št.'} <Ph text={site.regNo} /> · {lang === 'en' ? 'VAT ID' : 'ID za DDV'} <Ph text={site.vatId} />
+      </p>
+    </div>
+    <nav aria-label={t.nav.services}>
+      <p class="head">{t.nav.services}</p>
+      <ul>{services.map((s) => <li><a href={servicePath(lang, s.slug[lang])}>{s.title[lang]}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="NETIX">
+      <p class="head">NETIX</p>
+      <ul>
+        <li><a href={routes.about[lang]}>{t.nav.about}</a></li>
+        <li><a href={routes.work[lang]}>{t.nav.work}</a></li>
+        <li><a href={routes.advisories[lang]}>{t.nav.advisories}</a></li>
+        <li><a href={routes.contact[lang]}>{lang === 'en' ? 'Contact' : 'Kontakt'}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={lang === 'en' ? 'Legal and feeds' : 'Pravno in viri'}>
+      <p class="head">{lang === 'en' ? 'More' : 'Več'}</p>
+      <ul>
+        <li><a href={routes.privacy[lang]}>{t.footer.privacy}</a></li>
+        <li><a href="/.well-known/security.txt">{t.footer.securityTxt}</a></li>
+        <li><a href={routes.rss[lang]}>{t.footer.rss}</a></li>
+        {site.linkedin && <li><a href={site.linkedin} rel="noopener">LinkedIn</a></li>}
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap bottom">
+    <p>© {new Date().getFullYear()} {site.legalName} {t.footer.sources}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { color: var(--muted-dark-2); font-size: 14px; padding: 64px 0 32px; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  .brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 20px; }
+  .about p { margin: 16px 0 0; max-width: 420px; }
+  .legal { line-height: 1.8; }
+  .head { margin: 0 0 12px; color: #fff; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  a { color: var(--muted-dark); text-decoration: none; display: inline-block; padding: 4px 0; }
+  a:hover { color: #fff; }
+  .bottom { border-top: 1px solid var(--line-dark); margin-top: 48px; padding-top: 24px; }
+  .bottom p { margin: 0; font-size: 13px; }
+</style>

@@ -1,0 +1,66 @@
+name: Daily advisory drafts
+
+# Every morning: fetch new exploited and critical CVEs, draft advisories in
+# English and Slovenian, and open (or update) one pull request for review.
+# Nothing is published until the pull request is merged.
+on:
+  schedule:
+    - cron: '0 6 * * *' # 07:00 in Slovenia in winter, 08:00 in summer
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Look back to this date (YYYY-MM-DD). Empty = since the last run.'
+        required: false
+      max:
+        description: 'Most advisories to draft'
+        required: false
+        default: '8'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: advisories
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Fetch feeds and write drafts
+        id: fetch
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          SINCE: ${{ inputs.since }}
+          MAX: ${{ inputs.max || '8' }}
+        run: |
+          args=(--max "$MAX" --pr-body "$RUNNER_TEMP/pr-body.md")
+          if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
+          node scripts/fetch-advisories.mjs "${args[@]}"
+
+      - name: Check the site still builds
+        if: steps.fetch.outputs.count != '0'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Open or update the review pull request
+        if: steps.fetch.outputs.count != '0'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: advisories/daily
+          commit-message: 'Advisory drafts ${{ github.run_id }}'
+          title: 'Advisory drafts for review'
+          body-path: ${{ runner.temp }}/pr-body.md
+          labels: advisories
+          add-paths: |
+            src/content/advisories/**
+            src/data/advisories-state.json

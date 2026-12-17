@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<Base lang="en" title="Page not found" description="This page does not exist." alt="/sl/" noindex>
+  <PageHero eyebrow="404" title="This page does not exist." lead="The link may be old, or the page has moved. Stran ne obstaja ali je bila premaknjena.">
+    <p class="ctas">
+      <a class="btn btn-primary" href="/">Home</a>
+      <a class="btn btn-ghost" href="/advisories/">Advisories</a>
+      <a class="btn btn-ghost" href="/sl/" lang="sl">Slovenščina</a>
+    </p>
+  </PageHero>
+</Base>
+<style>.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }</style>

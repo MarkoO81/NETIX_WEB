@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const l = en
+  ? { title: 'Contact', desc: 'Book a 30 minute call with NETIX about your network, firewall, NIS2 or AI security project.', eyebrow: 'Contact', h: 'Tell us about your network.', lead: 'We reply within one working day. For an urgent security incident, call us directly.' }
+  : { title: 'Kontakt', desc: 'Rezervirajte 30-minutni klic z NETIX o vašem omrežju, požarnem zidu, NIS2 ali varnosti umetne inteligence.', eyebrow: 'Kontakt', h: 'Povejte nam o svojem omrežju.', lead: 'Odgovorimo v enem delovnem dnevu. Pri nujnem varnostnem incidentu nas pokličite neposredno.' };
+---
+<Base lang={lang} title={l.title} description={l.desc} alt={en ? routes.contact.sl : routes.contact.en}>
+  <PageHero eyebrow={l.eyebrow} title={l.h} lead={l.lead} />
+  <ContactBlock lang={lang} heading={en ? 'Send us a message' : 'Pošljite nam sporočilo'} id="form" />
+</Base>

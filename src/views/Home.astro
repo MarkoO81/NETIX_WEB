@@ -1,0 +1,267 @@
+---
+import Base from '../layouts/Base.astro';
+import NetworkDiagram from '../components/NetworkDiagram.astro';
+import AdvisoryCard from '../components/AdvisoryCard.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import Ph from '../components/Ph.astro';
+import { site } from '../data/site';
+import { pillars, getService, services } from '../data/services';
+import { routes, servicePath, ui, type Lang } from '../i18n';
+import { getAdvisories } from '../lib/advisories';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const en = lang === 'en';
+const latest = (await getAdvisories(lang)).slice(0, 3);
+const other = en ? routes.home.sl : routes.home.en;
+
+const c = en
+  ? {
+      title: 'NETIX – Network security and architecture, Slovenia',
+      desc: 'NETIX designs, validates and hands over secure networks: firewalls, segmentation, Zero Trust, ISO 27001 and NIS2. Based in Portorož, Slovenia.',
+      eyebrow: 'Network security & architecture · Slovenia',
+      lead: 'Network and security architecture for companies that can’t afford downtime. We design it, validate it, and hand over a network your team can run.',
+      see: 'See services',
+      proof: 'Certified and trusted by',
+      svcEyebrow: 'Services',
+      svcH: 'Three ways we make your network harder to break into.',
+      alsoLabel: 'All services:',
+      apEyebrow: 'Approach',
+      apH: 'From requirements to a design you can test.',
+      steps: [
+        ['Understand the environment', 'Map critical assets, access paths and operational constraints.'],
+        ['Design around risk', 'Prioritise controls and document every design trade-off.'],
+        ['Validate before rollout', 'Agree on success criteria and test against real workflows.'],
+      ],
+      csEyebrow: 'Case study',
+      csH: '[A Slovenian logistics company with 12 sites]',
+      csP: '[One flat network, one firewall rulebase nobody dared to touch. We segmented it into zones and migrated the firewalls without a single hour of downtime.]',
+      csLink: 'Read the case studies',
+      csStats: [['[–68%]', '[firewall rules after cleanup]'], ['[0 h]', '[downtime during migration]'], ['[12]', '[sites segmented]'], ['[6 wk]', '[from audit to rollout]']],
+      advEyebrow: 'Latest advisories',
+      advH: 'Exploited right now. What to do about it.',
+      advEmpty: 'The first advisories are being reviewed and will appear here shortly.',
+      abEyebrow: 'Who you work with',
+      abRole: 'founder',
+      abP: '[Two sentences: years in network security, the kind of networks designed, why NETIX exists.] Every engagement is led by a senior engineer, not handed to a junior.',
+      abLink: 'More about NETIX',
+      photo: 'Photo of Marko',
+    }
+  : {
+      title: 'NETIX – Omrežna varnost in arhitektura, Slovenija',
+      desc: 'NETIX načrtuje, preverja in predaja varna omrežja: požarni zidovi, segmentacija, Zero Trust, ISO 27001 in NIS2. Sedež v Portorožu.',
+      eyebrow: 'Omrežna varnost in arhitektura · Slovenija',
+      lead: 'Omrežna in varnostna arhitektura za podjetja, ki si ne morejo privoščiti izpada. Zasnujemo jo, preverimo in vam predamo omrežje, ki ga vaša ekipa lahko upravlja.',
+      see: 'Pregled storitev',
+      proof: 'Certifikati in partnerji',
+      svcEyebrow: 'Storitve',
+      svcH: 'Trije načini, kako vaše omrežje naredimo težje dostopno napadalcem.',
+      alsoLabel: 'Vse storitve:',
+      apEyebrow: 'Pristop',
+      apH: 'Od zahtev do zasnove, ki jo lahko preizkusite.',
+      steps: [
+        ['Razumevanje okolja', 'Popišemo ključna sredstva, dostopne poti in omejitve delovanja.'],
+        ['Zasnova glede na tveganja', 'Določimo prioritete ukrepov in dokumentiramo vsako odločitev v zasnovi.'],
+        ['Preverjanje pred uvedbo', 'Dogovorimo se o merilih uspeha in jih preizkusimo na dejanskih procesih.'],
+      ],
+      csEyebrow: 'Referenca',
+      csH: '[Slovensko logistično podjetje z 12 lokacijami]',
+      csP: '[Eno ravno omrežje in pravila požarnega zidu, ki se jih nihče ni upal dotakniti. Omrežje smo razdelili na cone in zamenjali požarne zidove brez ene same ure izpada.]',
+      csLink: 'Preberite reference',
+      csStats: [['[–68 %]', '[manj pravil po čiščenju]'], ['[0 h]', '[izpada med migracijo]'], ['[12]', '[segmentiranih lokacij]'], ['[6 tednov]', '[od pregleda do uvedbe]']],
+      advEyebrow: 'Zadnja opozorila',
+      advH: 'Ranljivosti, ki jih napadalci izkoriščajo zdaj. In kaj storiti.',
+      advEmpty: 'Prva opozorila so v pregledu in bodo kmalu objavljena tukaj.',
+      abEyebrow: 'S kom sodelujete',
+      abRole: 'ustanovitelj',
+      abP: '[Dva stavka: leta izkušenj v omrežni varnosti, vrste zasnovanih omrežij, zakaj NETIX obstaja.] Vsak projekt vodi izkušen inženir, ne predamo ga začetniku.',
+      abLink: 'Več o podjetju NETIX',
+      photo: 'Fotografija Marka',
+    };
+---
+<Base lang={lang} title={c.title} description={c.desc} alt={other}>
+  <section class="dark hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h1 class="h">Secure by design.</h1>
+        <p class="lead">{c.lead}</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href={routes.contact[lang]}>{t.bookCall}</a>
+          <a class="btn btn-ghost" href="#services">{c.see}</a>
+        </div>
+      </div>
+      <figure class="hero-fig"><NetworkDiagram lang={lang} /></figure>
+    </div>
+  </section>
+
+  <section aria-label={c.proof} class="soft proof">
+    <div class="wrap proof-in">
+      <p class="proof-label">{c.proof}</p>
+      <div class="logos">
+        {site.partners.length
+          ? site.partners.map((p) => <img src={p.logo} alt={p.name} height="44" loading="lazy" />)
+          : ['[Partner logo]', '[Partner logo]', '[Certification]', '[Certification]'].map((x) => <span class="logo-slot"><Ph text={x} /></span>)}
+      </div>
+      <p class="mono stats"><Ph text={site.stats[lang]} /></p>
+    </div>
+  </section>
+
+  <section id="services" class="section">
+    <div class="wrap">
+      <p class="eyebrow">{c.svcEyebrow}</p>
+      <h2 class="h sec-h">{c.svcH}</h2>
+      <div class="grid-auto pillars">
+        {pillars.map((p) => {
+          const s = getService(p.service);
+          return (
+            <a class:list={['card', 'pillar', { 'is-lead': p.lead }]} href={servicePath(lang, s.slug[lang])}>
+              <span class="mono tag">{p.tag[lang]}</span>
+              <h3 class="h">{p.title ? p.title[lang] : s.title[lang]}</h3>
+              <p>{s.short[lang]}</p>
+              <ul>{p.items[lang].map((i) => <li>{i}</li>)}</ul>
+              <span class="more">{t.learnMore} <span aria-hidden="true">→</span></span>
+            </a>
+          );
+        })}
+      </div>
+      <p class="also">
+        <span>{c.alsoLabel}</span>
+        {services.map((s) => <a href={servicePath(lang, s.slug[lang])}>{s.title[lang]}</a>)}
+      </p>
+    </div>
+  </section>
+
+  <section class="soft section">
+    <div class="wrap approach">
+      <div class="ap-head">
+        <p class="eyebrow">{c.apEyebrow}</p>
+        <h2 class="h sec-h">{c.apH}</h2>
+      </div>
+      <ol class="steps">
+        {c.steps.map(([h, p], i) => (
+          <li>
+            <span class="mono num">0{i + 1}</span>
+            <h3 class="h">{h}</h3>
+            <p>{p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="work" class="section">
+    <div class="wrap case">
+      <div class="case-text">
+        <p class="eyebrow">{c.csEyebrow}</p>
+        <h2 class="h sec-h"><Ph text={c.csH} /></h2>
+        <p class="case-p"><Ph text={c.csP} /></p>
+        <a href={routes.work[lang]} class="strong">{c.csLink} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="case-stats">
+        {c.csStats.map(([n, l]) => (
+          <div class="card stat"><p class="h n"><Ph text={n} /></p><p class="l"><Ph text={l} /></p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="adv" class="dark section adv">
+    <div class="wrap">
+      <div class="adv-head">
+        <div>
+          <p class="eyebrow">{c.advEyebrow}</p>
+          <h2 id="adv" class="h sec-h">{c.advH}</h2>
+        </div>
+        <a href={routes.advisories[lang]} class="all">{t.allAdvisories} <span aria-hidden="true">→</span></a>
+      </div>
+      {latest.length
+        ? <div class="grid-auto adv-grid">{latest.map((a) => <AdvisoryCard lang={lang} a={a} />)}</div>
+        : <p class="empty">{c.advEmpty}</p>}
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="wrap about">
+      {site.founder.photo
+        ? <img class="photo" src={site.founder.photo} alt={site.founder.name} width="360" height="450" loading="lazy" />
+        : <div class="photo slot"><Ph text={`[${c.photo}]`} /></div>}
+      <div class="about-text">
+        <p class="eyebrow">{c.abEyebrow}</p>
+        <h2 class="h sec-h"><Ph text={site.founder.name} />, {c.abRole}</h2>
+        <p class="about-p"><Ph text={c.abP} /></p>
+        <div class="certs">{site.founder.certifications.map((x) => <span class="mono cert"><Ph text={x} /></span>)}</div>
+        <p><a href={routes.about[lang]} class="strong">{c.abLink} <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <ContactBlock lang={lang} />
+</Base>
+
+<style>
+  .hero { padding: 96px 0 104px; }
+  .hero-in { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
+  .hero-text { flex: 1 1 520px; min-width: 0; }
+  .hero h1 { margin: 20px 0 0; font-size: clamp(48px, 7vw, 72px); line-height: 1.02; }
+  .lead { margin: 24px 0 0; font-size: 20px; line-height: 1.55; color: var(--muted-dark); max-width: 560px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+  .hero-fig { flex: 1 1 420px; min-width: 0; margin: 0; }
+  @media (max-width: 760px) { .hero { padding: 64px 0 72px; } .lead { font-size: 18px; } }
+
+  .proof { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .proof-in { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; justify-content: space-between; }
+  .proof-label { margin: 0; font-size: 14px; color: var(--text-3); font-weight: 600; }
+  .logos { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .logo-slot { width: 140px; height: 44px; background: #e6eaf0; border-radius: 6px; display: grid; place-items: center; font-size: 12px; }
+  .stats { margin: 0; font-size: 14px; }
+
+  .sec-h { margin: 12px 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; max-width: 760px; }
+  .pillars { margin-top: 48px; }
+  .pillar { display: flex; flex-direction: column; gap: 14px; padding: 32px; text-decoration: none; color: var(--ink); border-top: 3px solid var(--ink); }
+  .pillar.is-lead { border-top-color: var(--accent); }
+  .pillar:hover { color: var(--ink); }
+  .tag { font-size: 13px; color: var(--text-3); }
+  .pillar h3 { margin: 0; font-size: 26px; line-height: 1.2; }
+  .pillar p { margin: 0; color: var(--text-2); }
+  .pillar ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 15px; }
+  .more { margin-top: auto; color: var(--accent-text); font-weight: 600; font-size: 15px; }
+  .also { margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: var(--text-3); }
+  .also a { font-weight: 500; }
+
+  .approach { display: flex; flex-wrap: wrap; gap: 56px; }
+  .ap-head { flex: 1 1 320px; }
+  .ap-head .sec-h { font-size: clamp(28px, 3.5vw, 40px); }
+  .steps { flex: 2 1 560px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  .steps li { padding-top: 20px; border-top: 2px solid var(--ink); }
+  .num { font-size: 13px; color: var(--accent-text); }
+  .steps h3 { margin: 6px 0 8px; font-size: 21px; }
+  .steps p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+  .case { display: flex; flex-wrap: wrap; gap: 48px; }
+  .case-text { flex: 1 1 480px; min-width: 0; }
+  .case-text .sec-h { font-size: clamp(28px, 3.5vw, 40px); margin-bottom: 16px; }
+  .case-p { margin: 0 0 24px; color: var(--text-2); font-size: 18px; }
+  .strong { font-weight: 600; }
+  .case-stats { flex: 1 1 380px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .stat { padding: 24px; }
+  .stat .n { margin: 0; font-size: 36px; color: var(--accent-text); }
+  .stat .l { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
+
+  .adv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+  .adv-head .sec-h { font-size: clamp(28px, 3.5vw, 40px); }
+  .all { color: var(--accent-light); font-weight: 600; }
+  .all:hover { color: #fff; }
+  .adv-grid { margin-top: 40px; gap: 20px; }
+  .empty { margin: 32px 0 0; color: var(--muted-dark); }
+
+  .about { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
+  .photo { flex: 0 1 360px; aspect-ratio: 4 / 5; border-radius: 12px; object-fit: cover; width: 100%; max-width: 360px; }
+  .slot { background: #e6eaf0; display: grid; place-items: center; font-size: 14px; }
+  .about-text { flex: 1 1 440px; min-width: 0; }
+  .about-text .sec-h { font-size: clamp(28px, 3.5vw, 40px); margin-bottom: 16px; }
+  .about-p { margin: 0 0 20px; color: var(--text-2); font-size: 18px; }
+  .certs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .cert { border: 1px solid var(--line-2); border-radius: 4px; padding: 6px 10px; font-size: 13px; }
+</style>

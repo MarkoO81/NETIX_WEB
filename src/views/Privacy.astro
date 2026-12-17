@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Ph from '../components/Ph.astro';
+import { routes, type Lang } from '../i18n';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const addr = `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}`;
+---
+<Base lang={lang} title={en ? 'Privacy notice' : 'Obvestilo o varstvu osebnih podatkov'} description={en ? 'How NETIX handles personal data on www.netix.si. No tracking cookies.' : 'Kako NETIX obdeluje osebne podatke na www.netix.si. Brez sledilnih piškotkov.'} alt={en ? routes.privacy.sl : routes.privacy.en}>
+  <PageHero eyebrow={en ? 'Privacy' : 'Zasebnost'} title={en ? 'Privacy notice' : 'Obvestilo o varstvu osebnih podatkov'} lead={en ? 'Short version: no tracking cookies, no advertising, and we only use what you send us to reply to you.' : 'Na kratko: brez sledilnih piškotkov, brez oglaševanja, podatke, ki nam jih pošljete, uporabimo le za odgovor.'} />
+  <section class="section">
+    <div class="wrap prose">
+      {en ? (
+        <>
+          <h2>Who is responsible</h2>
+          <p>The controller of your personal data is <Ph text={addr} />, e-mail <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <h2>What we collect</h2>
+          <p><strong>Contact form and e-mail.</strong> Your name, e-mail address, company and message. We use them only to answer your enquiry and, if you become a client, to prepare and carry out the engagement (GDPR Article 6(1)(b) and (f)). We keep enquiries that do not lead to an engagement for up to 12 months.</p>
+          <p><strong>Visitor statistics.</strong> We use Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without storing your IP address.</p>
+          <p><strong>Server logs.</strong> Our hosting provider, Cloudflare, processes technical data such as IP addresses to deliver the site and protect it against attacks.</p>
+          <h2>Cookies</h2>
+          <p>This site sets no cookies for tracking or advertising, so there is no cookie banner.</p>
+          <h2>Who processes data for us</h2>
+          <p>Cloudflare, Inc. (hosting, security and statistics) and <Ph text="[e-mail provider]" /> (delivery of contact form messages). Transfers outside the EU rely on the EU–US Data Privacy Framework or standard contractual clauses.</p>
+          <h2>Your rights</h2>
+          <p>You can ask for access, correction, deletion, restriction or a copy of your data, and object to processing, by writing to {site.email}. You can also complain to the Slovenian Information Commissioner (Informacijski pooblaščenec, <a href="https://www.ip-rs.si" rel="noopener">www.ip-rs.si</a>).</p>
+          <p><em>Last updated: <Ph text="[date]" /></em></p>
+        </>
+      ) : (
+        <>
+          <h2>Upravljavec</h2>
+          <p>Upravljavec vaših osebnih podatkov je <Ph text={addr} />, e-naslov <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <h2>Katere podatke zbiramo</h2>
+          <p><strong>Kontaktni obrazec in e-pošta.</strong> Ime, e-naslov, podjetje in sporočilo. Uporabimo jih samo za odgovor na vaše povpraševanje in, če postanete stranka, za pripravo in izvedbo dela (točki (b) in (f) prvega odstavka 6. člena Splošne uredbe o varstvu podatkov). Povpraševanja, ki ne vodijo do sodelovanja, hranimo največ 12 mesecev.</p>
+          <p><strong>Statistika obiskov.</strong> Uporabljamo Cloudflare Web Analytics, ki šteje oglede strani brez piškotkov, brez prstnih odtisov naprav in brez shranjevanja vašega naslova IP.</p>
+          <p><strong>Strežniški dnevniki.</strong> Naš ponudnik gostovanja Cloudflare obdeluje tehnične podatke, kot so naslovi IP, da stran dostavi in jo zaščiti pred napadi.</p>
+          <h2>Piškotki</h2>
+          <p>Stran ne uporablja piškotkov za sledenje ali oglaševanje, zato ni pasice za piškotke.</p>
+          <h2>Obdelovalci</h2>
+          <p>Cloudflare, Inc. (gostovanje, varnost in statistika) in <Ph text="[ponudnik e-pošte]" /> (dostava sporočil iz obrazca). Prenosi izven EU temeljijo na okviru EU-ZDA za zasebnost podatkov ali standardnih pogodbenih klavzulah.</p>
+          <h2>Vaše pravice</h2>
+          <p>Zahtevate lahko dostop, popravek, izbris, omejitev obdelave ali kopijo svojih podatkov ter ugovarjate obdelavi, tako da pišete na {site.email}. Pritožbo lahko vložite tudi pri Informacijskem pooblaščencu (<a href="https://www.ip-rs.si" rel="noopener">www.ip-rs.si</a>).</p>
+          <p><em>Zadnja posodobitev: <Ph text="[datum]" /></em></p>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

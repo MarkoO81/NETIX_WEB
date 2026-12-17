@@ -1,0 +1,12 @@
+---
+import View from '../../views/Advisory.astro';
+import { advisorySlug, getAdvisories, type Advisory } from '../../lib/advisories';
+
+export async function getStaticPaths() {
+  const mine = await getAdvisories('en');
+  const other = new Set((await getAdvisories('en' === 'en' ? 'sl' : 'en')).map(advisorySlug));
+  return mine.map((a) => ({ params: { slug: advisorySlug(a) }, props: { a, hasTwin: other.has(advisorySlug(a)) } }));
+}
+const { a, hasTwin } = Astro.props as { a: Advisory; hasTwin: boolean };
+---
+<View lang="en" a={a} hasTwin={hasTwin} />

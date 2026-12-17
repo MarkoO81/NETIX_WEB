@@ -1,0 +1,56 @@
+---
+import { site } from '../data/site';
+import { ui, type Lang } from '../i18n';
+import Ph from './Ph.astro';
+interface Props { lang: Lang; heading?: string; id?: string; topic?: string }
+const { lang, heading, id = 'contact', topic = '' } = Astro.props;
+const en = lang === 'en';
+const l = en
+  ? { h: 'Let’s talk about your network.', p: 'A 30 minute call, no sales pitch. Tell us what worries you, and we’ll tell you honestly whether we can help.', name: 'Name', email: 'Work email', company: 'Company', msg: 'What can we help with?', send: 'Send message', note: 'We only use your details to reply to you.', book: 'Book a call online', errInvalid: 'Please fill in your name, a valid e-mail address and a message.', errUnavailable: 'The form could not send your message. Please write to us directly at' }
+  : { h: 'Pogovorimo se o vašem omrežju.', p: '30-minutni klic, brez prodajnih predstavitev. Povejte nam, kaj vas skrbi, in odkrito vam bomo povedali, ali lahko pomagamo.', name: 'Ime in priimek', email: 'Službeni e-naslov', company: 'Podjetje', msg: 'Pri čem lahko pomagamo?', send: 'Pošlji sporočilo', note: 'Vaše podatke uporabimo samo za odgovor.', book: 'Rezervirajte termin na spletu', errInvalid: 'Vpišite ime, veljaven e-naslov in sporočilo.', errUnavailable: 'Sporočila ni bilo mogoče poslati. Pišite nam neposredno na' };
+---
+<section id={id} class="soft section">
+  <div class="wrap contact">
+    <div class="intro">
+      <h2 class="h">{heading ?? l.h}</h2>
+      <p class="lead">{l.p}</p>
+      <ul class="ways">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li>{site.phoneHref ? <a href={site.phoneHref}>{site.phone}</a> : <Ph text={site.phone} />}</li>
+        {site.linkedin && <li><a href={site.linkedin} rel="noopener">LinkedIn</a></li>}
+        {site.bookingUrl && <li><a class="btn btn-outline" href={site.bookingUrl} rel="noopener">{l.book}</a></li>}
+      </ul>
+    </div>
+    <form class="card form" method="post" action="/api/contact" aria-label={en ? 'Contact form' : 'Kontaktni obrazec'}>
+      <p class="err" role="alert" data-form-error="invalid" hidden>{l.errInvalid}</p>
+      <p class="err" role="alert" data-form-error="unavailable" hidden>{l.errUnavailable} <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="topic" value={topic} />
+      <div class="two">
+        <label class="field">{l.name}<input type="text" name="name" autocomplete="name" required maxlength="120" /></label>
+        <label class="field">{l.email}<input type="email" name="email" autocomplete="email" required maxlength="200" /></label>
+      </div>
+      <label class="field">{l.company}<input type="text" name="company" autocomplete="organization" maxlength="200" /></label>
+      <label class="field">{l.msg}<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">{l.send}</button>
+        <p class="note">{l.note}</p>
+      </div>
+    </form>
+  </div>
+</section>
+<script is:inline src="/js/form-status.js" defer></script>
+<style>
+  .contact { display: flex; flex-wrap: wrap; gap: 56px; }
+  .intro { flex: 1 1 380px; }
+  h2 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; }
+  .lead { margin: 0 0 28px; color: var(--text-2); font-size: 18px; }
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .form { flex: 1 1 480px; padding: 32px; display: grid; gap: 18px; position: relative; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .err { margin: 0; padding: 12px 16px; border-radius: 6px; background: var(--danger-bg); color: var(--danger-ink); font-size: 15px; }
+  .note { margin: 0; font-size: 13px; color: var(--text-3); }
+  @media (max-width: 520px) { .form { padding: 22px; } }
+</style>

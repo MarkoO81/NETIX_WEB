@@ -1,0 +1,122 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { advisoryPath, formatDate, routes, ui, type Lang } from '../i18n';
+import { advisorySlug, categories, type Advisory } from '../lib/advisories';
+import { site } from '../data/site';
+
+interface Props { lang: Lang; a: Advisory; hasTwin: boolean }
+const { lang, a, hasTwin } = Astro.props;
+const t = ui[lang];
+const en = lang === 'en';
+const d = a.data;
+const slug = advisorySlug(a);
+const other = en ? 'sl' : 'en';
+const { Content } = await render(a);
+const pageUrl = new URL(advisoryPath(lang, slug), site.url).href;
+const l = en
+  ? { back: 'All advisories', published: 'Published', reviewed: 'Reviewed by', short: 'In short', view: 'NETIX view', facts: 'Key facts', product: 'Product', weakness: 'Weakness', kevAdded: 'Added to CISA KEV', kevDue: 'CISA remediation deadline', ransom: 'Known ransomware use', epss: 'Exploit probability (EPSS, 30 days)', sources: 'Sources', ctaH: 'Not sure if you’re exposed?', ctaP: 'We can check your perimeter devices and their exposure in a day.', share: 'Share on LinkedIn', yes: 'Yes', unknown: 'Unknown' }
+  : { back: 'Vsa opozorila', published: 'Objavljeno', reviewed: 'Pregledal', short: 'Na kratko', view: 'Mnenje NETIX', facts: 'Ključni podatki', product: 'Izdelek', weakness: 'Šibkost', kevAdded: 'Dodano v CISA KEV', kevDue: 'Rok za odpravo (CISA)', ransom: 'Znana uporaba v izsiljevalskih napadih', epss: 'Verjetnost izkoriščanja (EPSS, 30 dni)', sources: 'Viri', ctaH: 'Niste prepričani, ali ste izpostavljeni?', ctaP: 'V enem dnevu preverimo vaše robne naprave in njihovo izpostavljenost.', share: 'Deli na LinkedInu', yes: 'Da', unknown: 'Neznano' };
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'TechArticle', headline: d.title, description: d.summary,
+  datePublished: d.published.toISOString(), inLanguage: lang, url: pageUrl,
+  about: { '@type': 'Thing', name: d.cve }, author: { '@id': 'https://www.netix.si/#org' }, publisher: { '@id': 'https://www.netix.si/#org' },
+}];
+const share = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`;
+---
+<Base lang={lang} title={`${d.cve}: ${d.title}`} description={d.summary.slice(0, 160)} alt={hasTwin ? advisoryPath(other, slug) : routes.advisories[other]} current="advisories" ogType="article" jsonLd={jsonLd}>
+  <section class="dark head">
+    <div class="wrap">
+      <a href={routes.advisories[lang]} class="back"><span aria-hidden="true">←</span> {l.back}</a>
+      <div class="badges">
+        {d.exploited && <span class="badge badge-danger">{t.exploited}</span>}
+        <span class="badge badge-dark">{categories[d.category][lang]}</span>
+        <span class="badge badge-mono">{d.cve}</span>
+        {d.cvss !== undefined && <span class="badge badge-dark">CVSS {d.cvss.toFixed(1)}</span>}
+      </div>
+      <h1 class="h">{d.title}</h1>
+      <p class="byline">{l.published} {formatDate(lang, d.published)}{d.reviewedBy && <> · {l.reviewed} {d.reviewedBy}</>}</p>
+    </div>
+  </section>
+
+  <section class="section body-sec">
+    <div class="wrap body">
+      <article class="art">
+        <div class="short">
+          <h2 class="h">{l.short}</h2>
+          <p>{d.summary}</p>
+        </div>
+        <div class="prose"><Content /></div>
+        {d.netixView && (
+          <div class="view">
+            <p class="eyebrow">{l.view}</p>
+            <p>{d.netixView}</p>
+          </div>
+        )}
+        {d.sources.length > 0 && (
+          <>
+            <h2 class="h src-h" id="sources">{l.sources}</h2>
+            <ul class="src">{d.sources.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>
+          </>
+        )}
+      </article>
+      <aside class="side">
+        <div class="card facts">
+          <h2 class="h">{l.facts}</h2>
+          <dl>
+            <dt>CVE</dt><dd class="mono">{d.cve}</dd>
+            <dt>{l.product}</dt><dd>{d.vendor} {d.product}</dd>
+            {d.cwes.length > 0 && <><dt>{l.weakness}</dt><dd class="mono">{d.cwes.join(', ')}</dd></>}
+            {d.cvss !== undefined && <><dt>CVSS</dt><dd>{d.cvss.toFixed(1)}{d.cvssVector && <span class="mono vec">{d.cvssVector}</span>}</dd></>}
+            {d.epss !== undefined && <><dt>{l.epss}</dt><dd>{(d.epss * 100).toFixed(1)} %</dd></>}
+            {d.kevDateAdded && <><dt>{l.kevAdded}</dt><dd>{formatDate(lang, d.kevDateAdded)}</dd></>}
+            {d.kevDueDate && <><dt>{l.kevDue}</dt><dd>{formatDate(lang, d.kevDueDate)}</dd></>}
+            {d.kevDateAdded && <><dt>{l.ransom}</dt><dd>{d.ransomware === 'Known' ? l.yes : l.unknown}</dd></>}
+          </dl>
+        </div>
+        <div class="dark cta">
+          <h2 class="h">{l.ctaH}</h2>
+          <p>{l.ctaP}</p>
+          <a class="btn btn-primary" href={routes.contact[lang]}>{t.bookCall}</a>
+        </div>
+        <div class="links">
+          <a class="btn btn-outline btn-sm" href={share} rel="noopener">{l.share}</a>
+          {hasTwin && <a class="btn btn-outline btn-sm" href={advisoryPath(other, slug)} hreflang={other} lang={other}>{t.otherLangLabel}</a>}
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .head { padding: 56px 0 64px; }
+  .back { color: var(--accent-light); font-size: 15px; text-decoration: none; display: inline-block; padding: 8px 0; }
+  .back:hover { color: #fff; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+  .badges .badge { font-size: 13px; padding: 4px 10px; }
+  h1 { margin: 0; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.08; max-width: 900px; }
+  .byline { margin: 18px 0 0; color: var(--muted-dark); font-size: 16px; }
+  .body-sec { padding-top: 64px; }
+  .body { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .art { flex: 1 1 600px; min-width: 0; max-width: 760px; }
+  .short { padding: 24px 28px; border-radius: var(--radius); background: var(--danger-bg); margin-bottom: 32px; }
+  .short h2 { margin: 0 0 8px; font-size: 21px; color: var(--danger-ink); }
+  .short p { margin: 0; }
+  .view { padding: 28px; border-radius: var(--radius); background: var(--bg-soft); margin: 8px 0 40px; }
+  .view .eyebrow { font-size: 13px; margin-bottom: 8px; }
+  .view p:last-child { margin: 0; color: #2a3a4e; }
+  .src-h { font-size: 22px; margin: 0 0 12px; }
+  .src { margin: 0; padding-left: 20px; font-size: 15px; overflow-wrap: anywhere; }
+  .src li { margin-bottom: 6px; }
+  .side { flex: 0 1 340px; width: 100%; display: flex; flex-direction: column; gap: 24px; }
+  .facts { padding: 24px; }
+  .facts h2 { margin: 0 0 16px; font-size: 19px; }
+  dl { margin: 0; font-size: 14px; }
+  dt { color: var(--text-3); }
+  dd { margin: 0 0 12px; }
+  dd:last-child { margin-bottom: 0; }
+  .vec { display: block; font-size: 11px; color: var(--text-3); overflow-wrap: anywhere; }
+  .cta { border-radius: var(--radius); padding: 28px; }
+  .cta h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; }
+  .cta p { margin: 0 0 20px; color: var(--muted-dark); font-size: 15px; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

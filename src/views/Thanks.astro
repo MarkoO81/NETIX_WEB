@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { routes, type Lang } from '../i18n';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+---
+<Base lang={lang} title={en ? 'Message sent' : 'Sporočilo poslano'} description={en ? 'Thank you for contacting NETIX.' : 'Hvala, ker ste nam pisali.'} alt={en ? routes.thanks.sl : routes.thanks.en} noindex>
+  <PageHero eyebrow={en ? 'Thank you' : 'Hvala'} title={en ? 'Your message is on its way.' : 'Vaše sporočilo je na poti.'} lead={en ? 'We reply within one working day.' : 'Odgovorimo v enem delovnem dnevu.'}>
+    <p class="back"><a class="btn btn-ghost" href={routes.home[lang]}>{en ? 'Back to the home page' : 'Nazaj na začetno stran'}</a></p>
+  </PageHero>
+  <section class="section">
+    <div class="wrap">
+      <p>{en ? 'If the form did not work for you, write to us directly at' : 'Če obrazec ni deloval, nam pišite neposredno na'} <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>.back { margin: 32px 0 0; }</style>

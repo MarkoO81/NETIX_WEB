@@ -1,0 +1,60 @@
+---
+import Logo from './Logo.astro';
+import { routes, ui, type Lang } from '../i18n';
+
+interface Props { lang: Lang; alt: string; current?: string }
+const { lang, alt, current } = Astro.props;
+const t = ui[lang];
+const home = routes.home[lang];
+const links = [
+  { key: 'services', href: `${home}#services`, label: t.nav.services },
+  { key: 'work', href: routes.work[lang], label: t.nav.work },
+  { key: 'advisories', href: routes.advisories[lang], label: t.nav.advisories },
+  { key: 'about', href: routes.about[lang], label: t.nav.about },
+];
+const other = lang === 'en' ? 'sl' : 'en';
+---
+<header class="site-header dark">
+  <div class="wrap bar">
+    <a href={home} class="brand" aria-label={lang === 'en' ? 'NETIX home' : 'NETIX domov'}>
+      <Logo />
+      <span class="h wordmark">netix</span>
+    </a>
+    <nav aria-label={lang === 'en' ? 'Main' : 'Glavni meni'} class="nav-desktop">
+      {links.map((l) => <a class="navl" href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+      <a class="navl lang" href={alt} hreflang={other} lang={other}>{other.toUpperCase()}<span class="visually-hidden"> – {t.otherLangLabel}</span></a>
+      <a class="btn btn-primary btn-sm" href={routes.contact[lang]}>{t.nav.cta}</a>
+    </nav>
+    <details class="nav-mobile">
+      <summary aria-label={lang === 'en' ? 'Open menu' : 'Odpri meni'}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </summary>
+      <nav aria-label={lang === 'en' ? 'Main' : 'Glavni meni'}>
+        {links.map((l) => <a class="navl" href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+        <a class="navl" href={alt} hreflang={other} lang={other}>{t.otherLangLabel}</a>
+        <a class="btn btn-primary" href={routes.contact[lang]}>{t.nav.cta}</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line-dark); position: relative; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; min-height: 44px; }
+  .wordmark { font-size: 24px; }
+  .nav-desktop { display: flex; align-items: center; gap: 22px; }
+  .navl { color: var(--muted-dark); text-decoration: none; font-size: 15px; padding: 12px 4px; }
+  .navl:hover, .navl[aria-current='page'] { color: #fff; }
+  .navl[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--accent-light); }
+  .lang { font-family: var(--font-mono); font-size: 13px; border: 1px solid #3a4a63; border-radius: 4px; padding: 6px 8px; }
+  .nav-mobile { display: none; }
+  .nav-mobile summary { list-style: none; cursor: pointer; color: #fff; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #3a4a63; border-radius: 6px; }
+  .nav-mobile summary::-webkit-details-marker { display: none; }
+  .nav-mobile nav { position: absolute; left: 0; right: 0; top: 72px; z-index: 5; background: var(--ink); border-bottom: 1px solid var(--line-dark); padding: 8px 20px 24px; display: grid; gap: 4px; }
+  .nav-mobile nav .btn { margin-top: 12px; }
+  @media (max-width: 900px) {
+    .nav-desktop { display: none; }
+    .nav-mobile { display: block; }
+  }
+</style>

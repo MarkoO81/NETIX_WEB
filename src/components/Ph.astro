@@ -1,0 +1,7 @@
+---
+// Renders text; anything still in [square brackets] is highlighted as a placeholder.
+interface Props { text: string }
+const { text } = Astro.props;
+const parts = text.split(/(\[[^\]]*\])/g).filter(Boolean);
+---
+{parts.map((p) => (p.startsWith('[') && p.endsWith(']') ? <span class="ph">{p}</span> : p))}
