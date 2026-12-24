@@ -17,5 +17,8 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }
