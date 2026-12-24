@@ -1,16 +1,15 @@
 /**
- * Cloudflare Pages Function: POST /api/contact
+ * Cloudflare Worker for www.netix.si.
  *
- * Receives the contact form, drops obvious spam (honeypot field), and sends
- * the message by e-mail through Resend (https://resend.com, free tier is
- * enough). Set these in Cloudflare Pages → Settings → Variables and secrets:
+ * Every page is a static file served from ./dist (see wrangler.jsonc). This
+ * code runs only for /api/*, which today is just the contact form:
+ * POST /api/contact sends the message by e-mail through Resend.
  *
+ * Set in Cloudflare → Workers & Pages → netix-web → Settings → Variables and secrets:
  *   RESEND_API_KEY   secret, from resend.com (after verifying netix.si there)
  *   CONTACT_TO       where messages go, e.g. info@netix.si
  *   CONTACT_FROM     sender on a verified domain, e.g. "NETIX web <web@netix.si>"
- *
- * Without them the form still answers, and tells the visitor to e-mail
- * info@netix.si directly, so nothing is lost silently.
+ * Without them the form tells the visitor to e-mail info@netix.si directly.
  */
 const PAGES = {
   en: { ok: '/contact/thanks/', form: '/contact/' },
@@ -19,7 +18,7 @@ const PAGES = {
 
 const field = (form, name, max) => String(form.get(name) ?? '').trim().slice(0, max);
 
-export async function onRequestPost({ request, env }) {
+async function contact(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return new Response('Forbidden', { status: 403 });
@@ -70,6 +69,14 @@ export async function onRequestPost({ request, env }) {
   return go(pages.ok);
 }
 
-export function onRequest() {
-  return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
-}
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/contact' || pathname === '/api/contact/') {
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
+      return contact(request, env);
+    }
+    if (pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+    return env.ASSETS.fetch(request);
+  },
+};

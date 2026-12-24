@@ -1,0 +1,17 @@
+// Cloudflare Workers deploy settings. Deploy with: npx wrangler deploy
+// (Workers Builds: build command "npm run build", deploy command "npx wrangler deploy").
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "netix-web",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the contact form endpoint runs code; every page is a static file.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

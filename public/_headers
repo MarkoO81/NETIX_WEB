@@ -18,8 +18,8 @@
 /*.xml
   Cache-Control: public, max-age=3600
 
-# Preview deployments (*.pages.dev) should not be indexed.
-https://:project.pages.dev/*
+# Test addresses (*.workers.dev, *.pages.dev) should not be indexed.
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
-https://:version.:project.pages.dev/*
+https://:project.pages.dev/*
   X-Robots-Tag: noindex

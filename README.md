@@ -12,7 +12,7 @@ The NETIX website: static pages built with [Astro](https://astro.build), in Engl
 | `src/content/advisories/{en,sl}/` | Vulnerability advisories, one Markdown file per CVE per language. |
 | `scripts/fetch-advisories.mjs` | Drafts advisories from CISA KEV, NVD and FIRST EPSS. |
 | `.github/workflows/advisories.yml` | Runs the script every morning and opens a pull request with the drafts. |
-| `functions/api/contact.js` | Cloudflare Pages Function behind the contact form. |
+| `wrangler.jsonc`, `worker/index.js` | Cloudflare Workers settings, and the small Worker behind the contact form (`/api/contact`). |
 | `public/_headers` | Security headers (CSP, HSTS and the rest). |
 | `public/.well-known/security.txt` | Where to report a vulnerability in NETIX's own systems. |
 
@@ -35,17 +35,18 @@ Node 22.23.4 or newer (see `.node-version`).
 
 Run it on demand from **Actions → Daily advisory drafts → Run workflow** (optionally with a start date).
 
-## Deploy on Cloudflare Pages (one-time)
+## Deploy on Cloudflare Workers
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, pick `markoo81/netix_web`.
-2. Build settings: framework preset **Astro**, build command `npm run build`, output directory `dist`. Production branch: `main`.
-3. Deploy. The site appears at `https://<project>.pages.dev` (preview addresses are kept out of search engines).
-4. Later, when you're ready to switch: **Custom domains → Set up a domain → `www.netix.si`** (and `netix.si`, redirected to www).
-5. Optional: **Web Analytics** for the project (cookieless, already allowed by the CSP).
+The site runs as a Cloudflare Worker with static assets; all settings are in `wrangler.jsonc`.
+
+- **Connected to GitHub (Workers Builds):** Workers & Pages → `netix-web` → Settings → Build. Build command `npm run build`, deploy command `npx wrangler deploy`, branch `main`.
+- **By hand:** `npm run build && npx wrangler deploy`.
+
+The test address `https://netix-web.<account>.workers.dev` is kept out of search engines. When ready, add `www.netix.si` under the Worker's **Settings → Domains & Routes**.
 
 ### Contact form
 
-In the Pages project → **Settings → Variables and secrets**, add:
+In the Worker → **Settings → Variables and secrets**, add:
 
 - `RESEND_API_KEY` (secret) from [resend.com](https://resend.com), after verifying `netix.si` there
 - `CONTACT_TO` = `info@netix.si`
